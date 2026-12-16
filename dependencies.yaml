@@ -25,30 +25,26 @@
 
 casim:
   - source: git@github.com:MetOffice/casim.git
-    ref: 2025.12.1
+    ref: 2026.11.1
 
 jules:
   - source: git@github.com:MetOffice/jules.git
-    ref: 2025.12.1
+    ref: 2026.11.1
 
 lfric_apps:
   - source: git@github.com:MetOffice/lfric_apps.git
-    ref: 2025.12.1
+    ref: 2026.11.1
   - source: git@github.com:fongkenrui/lfric_apps.git
-    ref: dev-vn3.0
-  - source: git@github.com:fongkenrui/lfric_apps.git
-    ref: dev-vn3.0_frac_ent_diags
-  - source: git@github.com:fongkenrui/lfric_apps.git
-    ref: dev-vn3.0_coarsening_sensitivity_test
+    ref: dev-vn3.3_diag_comorph_feature
 
 lfric_core:
   - source: git@github.com:MetOffice/lfric_core.git
-    ref: 2025.12.1
+    ref: 2026.11.1
 
 socrates:
   - source: git@github.com:MetOffice/socrates.git
-    ref: 2025.12.1
+    ref: 2026.11.1
 
 ukca:
   - source: git@github.com:MetOffice/ukca.git
-    ref: 2025.12.1
+    ref: 2026.11.1

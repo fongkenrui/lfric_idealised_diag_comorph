@@ -115,22 +115,10 @@
       <!-- field field_ref="microphysics__dtheta_mphys" /-->
       <field field_ref="microphysics__dt_mphys" />
       <field field_ref="microphysics__dmv_mphys" />
-      <!-- field field_ref="convection__dth_conv_noshal" /-->
-      <!-- field field_ref="convection__dmv_conv_noshal" /-->
       <field field_ref="convection__dt_conv" />
       <field field_ref="convection__dmv_conv" />
       <field field_ref="convection__du_conv" />
       <field field_ref="convection__dv_conv" />
-      <!-- Increments for Gregory-Rowntree scheme /-->
-      <!-- field field_ref="convection__dd_dt" /-->
-      <!-- field field_ref="convection__dd_dq" /-->
-      <!-- field field_ref="convection__deep_dt" /-->
-      <!-- field field_ref="convection__deep_dq" /-->
-      <!-- field field_ref="convection__shallow_dt" /-->
-      <!-- field field_ref="convection__shallow_dq" /-->
-      <!-- field field_ref="convection__mid_dt" /-->
-      <!-- field field_ref="convection__mid_dq" /-->
-      <!-- field field_ref="processed__dtheta_slow" /-->
       <field field_ref="processed__dtheta_tot" />
       <field field_ref="processed__dt_tot" />
       <field field_ref="processed__dmv_tot" />
@@ -159,8 +147,6 @@
       <field field_ref="convection__entrain_down" />
       <field field_ref="convection__detrain_up" />
       <field field_ref="convection__detrain_down" />
-      <field field_ref="convection__conv_frac" />
-      <field field_ref="convection__parcel_radius" />
       <!-- field field_ref="convection__deep_massflux" /-->
       <!-- field field_ref="convection__shallow_massflux" /-->
       <!-- field field_ref="convection__mid_massflux" /-->

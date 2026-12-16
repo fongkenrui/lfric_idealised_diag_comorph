@@ -155,8 +155,6 @@
       <field field_ref="convection__frac_entrain_down" />
       <field field_ref="convection__frac_detrain_up" />
       <field field_ref="convection__frac_detrain_down" />
-      <field field_ref="convection__conv_frac" />
-      <field field_ref="convection__parcel_radius" />
       <!-- field field_ref="convection__deep_massflux" /-->
       <!-- field field_ref="convection__shallow_massflux" /-->
       <!-- field field_ref="convection__mid_massflux" /-->
