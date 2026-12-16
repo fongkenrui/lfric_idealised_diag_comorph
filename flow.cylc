@@ -1,0 +1,357 @@
+#!jinja2
+{# ==================================== #}
+{# Set calendar and isodatetime command #}
+{# ==================================== #}
+{% set calendar = "360day" %}
+{% set ISODATETIME = "isodatetime --calendar=" ~ calendar %}
+{# ==================================== #}
+{# Set lfric_atm compute resources      #}
+{# ==================================== #}
+{% set LPPN = 128 %}
+{# ==================================== #}
+# Resolution dependent entries in following table are:
+# (TOTAL_RANKS_REQ, LFRIC_CPU, EXPT_DT)
+# where TOTAL_RANKS_REQ is the total number of processors to place the
+#                       model on. There are 128 per node.
+#       LFRIC_CPU is the wall clock time to request for each crun of
+#                 the lfric-atm app, in cylc date-time format, eg 'PT1H'
+#       EXPT_DT is the timestep in seconds for lfric-atm
+{%- set LF_RES = {
+        "BiP48x48-1000x1000_MG" : (9,   'PT1H', 30.0),
+        "BiP96x96-500x500_MG"   : (36,  'PT1H', 15.0),
+        "BiP240x240-200x200_MG" : (225, 'PT1H', 6.0),
+        "BiP960x960-200x200_MG" : (900, 'PT3H', 6.0),
+        "BiP480x480-100x100_MG" : (900, 'PT2H', 3.0),
+        "BiP240x240-1500x1500_MG" : (225, 'PT20M', 60.0),
+        "BiP480x480-1500x1500_MG" : (900, 'PT20M', 60.0),
+        "BiP64x64-1500x1500_MG"   : (16,  'PT1H', 60.0),
+        "BiP32x32-50000x50000_MG" : (4,   'PT1H', 900.0),
+	
+	"BiP32x32-16000x16000_MG" : (16, 'PT20M', 120.0),
+	"BiP64x64-8000x8000_MG"   : (64, 'PT20M', 120.0),
+
+	"BiP128x128-1000x1000_MG" : (128, 'PT30M', 30.0),
+        "BiP128x128-2000x2000_MG" : (128, 'PT30M', 60.0),
+        "BiP128x128-4000x4000_MG" : (128, 'PT20M', 120.0),	
+        "BiP128x128-8000x8000_MG" : (128, 'PT20M', 120.0),
+        "BiP128x128-16000x16000_MG" : (128, 'PT20M', 300.0),
+        "BiP128x128-32000x32000_MG" : (128, 'PT20M', 300.0),
+        "BiP128x128-64000x64000_MG" : (128, 'PT20M', 600.0),
+
+	"BiP256x256-16000x16000_MG" : (128, 'PT1H', 300.0),
+	"BiP256x256-4000x4000_MG" : (128, 'PT1H', 120.0),
+
+	"BiP512x512-1000x1000_MG" : (128, 'PT2H', 30.0),
+	"BiP512x512-2000x2000_MG" : (128, 'PT2H', 60.0),
+	"BiP512x512-8000x8000_MG" : (128, 'PT2H', 300.0)
+	} -%}
+#========================================================================
+# Machine specific settings
+{% if EX_HOST == 'ex' %}
+# Monsoon
+  {% set SPACK = '/projects/metoff/spackadmin.mon/releases/2025.12.18/ngms' %}
+  {% set SHARED_QUEUE = 'collabshared' %}
+  {% set RUN_QUEUE = 'collab' %}
+  {% set QUEUE_MASS = 'mass' %}
+{% else %}
+# Met Office ex1a
+  {% set SPACK = '/common/internal/spack/releases/2025.10.1/ngms' %}
+  {% set SHARED_QUEUE = 'shared' %}
+  {% set RUN_QUEUE = 'normal' %}
+  {% set QUEUE_MASS = 'mass' %}
+{% endif %}
+
+[scheduler]
+    UTC mode = True
+    install = dependencies.yaml
+
+[scheduling]
+    cycling mode        = {{calendar}}
+    initial cycle point = {{EXPT_START}}
+    stop after cycle point = +{{EXPT_RUNLEN}}-{{EXPT_RESUB}}
+    runahead limit      = P1Y
+
+    [[graph]]
+       # Initial cycle point
+       R1 = """
+          {{ '' }}
+
+          {# Build executable, if required #}
+          {% if BUILD_LFRIC %}
+               extract => build_mesh
+               extract => build_lfric_atm 
+	  {% for res in LFRIC_MESHES : %}
+	       build_lfric_atm => lfric_atm_{{res}}
+	  {% endfor %}
+          {% else %} {# Not building execs #}
+               extract => build_mesh 
+          {% endif %} {# Test on build #}
+          {% for res in LFRIC_MESHES : %}
+             build_mesh => generate_mesh_{{res}} => lfric_atm_{{res}}
+          {% endfor %}
+       """
+
+       {# Every cycle tasks #}
+       {% for res in LFRIC_MESHES : %}
+          {{EXPT_RESUB}} = lfric_atm_{{res}}[-{{EXPT_RESUB}}] => lfric_atm_{{res}}
+       {% endfor %}
+
+{# ############################## RUNTIME ################################ #}
+
+[runtime]
+    [[root]]
+        env-script = eval $(rose task-env)
+        script = "rose task-run --verbose"
+        [[[events]]]
+            {# mail events = submission failed, submission timeout, submission retry, retry, failed, timeout #}
+            submission timeout = PT3H # 12 hours
+            execution timeout  = PT3H  # 3 hours
+        [[[environment]]]
+            ROSE_ORIG_HOST={{ ROSE_ORIG_HOST }}
+            SOURCE_ROOT   = $CYLC_WORKFLOW_SHARE_DIR/source
+            OUTPUT_ROOT   = $CYLC_WORKFLOW_SHARE_DIR/output
+            DESTINATION_DIRECTORY = $OUTPUT_ROOT
+            SUITE_NAME    = $CYLC_WORKFLOW_NAME
+            MESH_DIR      = $OUTPUT_ROOT/meshes
+            APPS_ROOT_DIR = $SOURCE_ROOT/lfric_apps
+            CORE_ROOT_DIR = $SOURCE_ROOT/lfric_core
+	    PHYSICS_ROOT = $SOURCE_ROOT
+            LAUNCH_SCRIPT = $APPS_ROOT_DIR/rose-stem/site/meto/common/bin
+            VN = {{ VN }}
+
+    [[EX1A]]
+    {% if COMPILER == 'cce' %}
+        pre-script = """
+                        module use {{SPACK}}
+                        module switch PrgEnv-cray PrgEnv-cray/8.4.0
+                        module load cpe/23.05
+                        module switch cce cce/15.0.0
+                        module load lfric-cray/15.0.0/3.0+ || true
+                        ulimit -s unlimited -c unlimited
+                        ulimit -a
+                        module list 2>&1
+                        """
+    {% else %}
+        pre-script = """
+                        module use {{SPACK}}
+                        module switch cpe/22.11 cpe/23.05
+                        module load PrgEnv-gnu
+                        module load gcc/12.2.0
+                        module load lfric-gnu/12.2.0/3.0+ || true
+                        ulimit -s unlimited -c unlimited
+                        ulimit -a
+                        module list 2>&1
+                        """
+    {% endif %}
+        platform = {{ EX_HOST }}
+        [[[environment]]]
+            BIG_DATA_DIR = '/data/users/lfricadmin/data'
+            BUILD_ROOT   = ${TMPDIR}
+            CORES_PER_NODE  = {{LPPN}}
+            HYPERTHREADS    = 1
+            NUMA_REGIONS_PER_NODE = 2
+            RUN_METHOD = mpiexec
+
+    [[BUILD]]
+        inherit = EX1A
+        script = "rose task-run --app-key=build"
+        [[[environment]]]
+            COMPILER = {{COMPILER}}
+            PROFILE = 'fast-debug'
+            TARGET = build
+            PSYCLONE_TRANSFORMATION = meto-ex1a
+            UM_FCM_TARGET_PLATFORM = meto-ex1a
+            LFRIC_TARGET_PLATFORM = meto-ex1a
+            MAKE_THREADS = 6
+            RDEF_PRECISION = 32
+            R_TRAN_PRECISION = 32
+            R_BL_PRECISION = 32
+            R_SOLVER_PRECISION = 32
+            R_PHYS_PRECISION = 64
+            PRE_PROCESS_MACROS = ""
+        [[[directives]]]
+            -l select=1:ncpus=24:mem=40GB:tmpsize=12GB
+            -l walltime=01:00:00
+            -q={{SHARED_QUEUE}}
+
+#    [[fcm_make_extract_lfric]]
+#        inherit = EX1A
+#        post-script = """
+#                        fcm export --force fcm:lfric_apps.xm_tr/rose-meta/@$VN $CYLC_WORKFLOW_SHARE_DIR/fcm_make_extract_lfric/extract/lfric_apps/rose-meta
+#                        fcm export --force fcm:lfric.xm_tr/rose-meta/@$VN $CYLC_WORKFLOW_SHARE_DIR/fcm_make_extract_lfric/extract/lfric_core/rose-meta
+#                        fcm export --force fcm:lfric_apps.xm_tr/applications/lfric_atm/optimisation/@$VN $CYLC_WORKFLOW_SHARE_DIR/fcm_make_extract_lfric/extract/lfric_apps/applications/lfric_atm/optimisation
+#                        """
+#        [[[directives]]]
+#            -l ncpus=1
+#            -l mem=2GB
+#            -l walltime=00:10:00
+#            -q={{SHARED_QUEUE}}
+
+    [[extract]]
+        inherit = EX1A
+        script = "rose task-run --app-key=extract"
+        [[[environment]]]
+            MIRROR_LOC = {{ MIRROR_LOC }}
+{% if USE_MIRRORS %}
+            ROSE_APP_COMMAND_KEY = mirrors
+{% elif USE_TOKENS %}
+            ROSE_APP_COMMAND_KEY = tokens
+{% endif %}
+        [[[directives]]]
+            -l ncpus=1
+	    -q = {{SHARED_QUEUE}}
+
+    [[build_mesh]]
+        inherit = BUILD
+        execution time limit = PT10M
+        [[[environment]]]
+            SOURCE_DIRECTORY = $CORE_ROOT_DIR/mesh_tools
+            WORKING_DIR = $BUILD_ROOT/mesh
+            BIN_DIR = $OUTPUT_ROOT/bin/mesh
+
+    [[build_lfric_atm]]
+        inherit = BUILD
+        execution time limit = PT1H
+        [[[environment]]]
+            SOURCE_DIRECTORY = $APPS_ROOT_DIR/applications/lfric_atm
+            WORKING_DIR = $BUILD_ROOT/lfric_atm
+            BIN_DIR = $OUTPUT_ROOT/bin/lfric_atm
+
+    [[ROSE_ARCH]]
+       inherit = EX1A
+       [[[directives]]]
+	   -l ncpus=1
+           -l walltime=01:00:00
+           -l mem=2GB
+	   -q = {{QUEUE_MASS}}
+       [[[environment]]]
+	   ROSE_TASK_N_JOBS = 1
+           SUITENAME    = $CYLC_WORKFLOW_NAME
+           CASE_SETUP   = {{CASE_SETUP}}
+           LFRIC_LEVS   = {{LFRIC_LEVS}}
+           PHYSICS_CONF = {{PHYSICS_CONF}}
+
+    [[rose_arch_create]]
+       inherit = ROSE_ARCH
+       pre-script = module load moose-client
+       script = moo mkset -v --single-copy moose:/devfc/$SUITENAME || true
+
+{% for res in LFRIC_MESHES : %}
+    {% set TOTAL_RANKS_REQ, LFRIC_CPU, EXPT_DT = LF_RES[res] %}
+    {% set LFRIC_NODES = (TOTAL_RANKS_REQ/LPPN) | round(0, 'ceil') | int %}
+    [[generate_mesh_{{res}}]]
+        inherit = EX1A
+        script = "rose task-run --app-key=mesh"
+        execution time limit = PT10M
+        [[[environment]]]
+            MESH_RES  = {{ res }}
+	    {% if BUILD_LFRIC %}
+	      # locally compiled mesh exec
+	      BIN_DIR = $OUTPUT_ROOT/bin/mesh
+	    {% else %}
+	      # Use pre-existing execs on disk
+	      BIN_DIR = {{ BUILD_PATH }}/mesh
+	    {% endif %}
+            ROSE_APP_OPT_CONF_KEYS = {{res}}
+            OUTPUT_FILE_PREFIX = $MESH_DIR/mesh_{{res}}
+        [[[directives]]]
+            -l select=1:ncpus=1:mem=6GB:tmpsize=6GB
+            -l walltime=00:10:00
+            -q={{SHARED_QUEUE}}
+
+
+    [[lfric_atm_{{res}}]]
+        inherit = EX1A
+        script = """
+           echo "====Forecast times===="
+           echo "Forecast start date="${STARTDATE}
+           echo "Forecast starttime="${STARTTIME}
+           echo "Forecast STOPTIME="${STOPTIME}
+           echo "Forecast TIME_ORIGIN="${TIME_ORIGIN}
+           echo "Forecast RESTART_READ="${RESTART_READ}
+           echo "Forecast RESTART_START="${RESTART_START}
+           echo "Forecast RESTART_STOP="${RESTART_STOP}
+	   echo "====Computational resources===="
+	   echo "TOTAL_RANKS_REQ="{{TOTAL_RANKS_REQ}}
+	   echo "CORES_PER_NODE="${CORES_PER_NODE}
+	   mkdir -p $ROSE_DATA/History_Data
+           HH=$(isodatetime ref -f "%H")
+           CRUN_LEN={{EXPT_RESUB}}
+           echo "HH="$HH
+           echo "EXPT_RESUB="{{EXPT_RESUB}}
+           echo "CRUN_LEN="$CRUN_LEN
+	   export xml_diags_file="iodef_idealised.xml"
+           # if [[ $CRUN_LEN == "PT6H" && ( $HH == "06" || $HH == "18" ) ]]; then
+               # set to generate 3D diags
+               # export xml_diags_file="iodef_idealised_3D_6h.xml"
+               # echo "set xml file to 6h 3d freq:"$xml_diags_file
+           # else
+               # revert to 12hrly or, if 6hr crun, something larger than 6 hrs so diags not produced
+               # export xml_diags_file="iodef_idealised_3D_12h.xml"
+               # echo "set xml file to 12h 3d freq:"$xml_diags_file
+           # fi
+           rose task-run --app-key=lfric_atm
+                 """
+        execution time limit = {{LFRIC_CPU}}
+        [[[environment]]]
+            DT              = {{EXPT_DT}}
+	    MESH_RES        = {{ res }}
+	    TOTAL_RANKS_REQ = {{TOTAL_RANKS_REQ}}
+            TARGET_PLATFORM = meto-ex1a
+            METADATA        = $APPS_ROOT_DIR/applications/lfric_atm/metadata
+	    {% if BUILD_LFRIC %}
+	      # locally compiled mesh exec
+	      BIN_DIR = $OUTPUT_ROOT/bin/lfric_atm
+	    {% else %}
+	      # Use pre-existing execs on disk
+	      BIN_DIR = {{ BUILD_PATH }}/lfric_atm
+	    {% endif %}
+	    STARTDATE    = $({{ISODATETIME}} -f "%F %T" {{EXPT_START}})
+            STARTTIME    = $({{ISODATETIME}} --as-total=s {{EXPT_START}} ref)
+            STOPTIME     = $({{ISODATETIME}} --as-total=s --offset2={{EXPT_RESUB}} {{EXPT_START}} ref)
+            TIME_ORIGIN  = $({{ISODATETIME}} -f "%F %T" {{EXPT_START}})
+            RESTART_READ = $(if [ $CYLC_TASK_CYCLE_POINT = $CYLC_WORKFLOW_INITIAL_CYCLE_POINT ]; then echo ".false."; else echo ".true."; fi)
+            RESTART_WRITE= .true.
+            RESTART_START= $(bc <<< $STARTTIME/$DT+1)
+            RESTART_STOP = $(bc <<< $STOPTIME/$DT)
+
+            ROSE_APP_OPT_CONF_KEYS = {{CASE_SETUP}} {{PHYSICS_CONF}} {{LFRIC_LEVS}} {{res}}
+        [[[directives]]]
+            -l select={{LFRIC_NODES}}
+            -q={{RUN_QUEUE}}
+
+# -----------------------------------------------------------------------------
+# Information for archiving - required at Met Office
+# -----------------------------------------------------------------------------
+    [[rose_arch_diags_{{res}}]]
+       inherit = ROSE_ARCH
+       pre-script = """
+           HH=$(isodatetime ref -f "%H")
+           CRUN_LEN={{EXPT_RESUB}}
+           echo "HH="$HH
+           echo "EXPT_RESUB="{{EXPT_RESUB}}
+           echo "CRUN_LEN="$CRUN_LEN
+           if [[ ( $CRUN_LEN == "PT6H" && ( $HH == "06" || $HH == "18" )) || $CRUN_LEN == "P1D" || $CRUN_LEN == "P5D" ]]; then
+              # set to archive 1D and 3D diags, ROSE_APP_OPT_CONF_KEYS = diags_1D3D
+              export ROSE_APP_OPT_CONF_KEYS="diags_1D3D"
+              echo "archive 1D and 3D diags"
+           else
+              # set to archive 1D diags only, ROSE_APP_OPT_CONF_KEYS = diags_1D
+              export ROSE_APP_OPT_CONF_KEYS="diags_1D"
+              echo "archive 1D diags"
+           fi
+                 """
+       [[[environment]]]
+           ROSE_TASK_APP = rose_arch
+	   LFRIC_RES = {{res}}
+           DIAG_DIR = $CYLC_TASK_WORK_DIR/../lfric_atm_{{res}}
+
+    [[rose_arch_init_{{res}}]]
+       inherit = ROSE_ARCH
+       [[[environment]]]
+           ROSE_TASK_APP = rose_arch
+           ROSE_APP_OPT_CONF_KEYS = init
+	   LFRIC_RES = {{res}}
+           DIAG_DIR = $CYLC_TASK_WORK_DIR/../lfric_atm_{{res}}
+
+{% endfor %}

@@ -1,0 +1,188 @@
+<file_definition>
+
+  <!-- Diagnostic output file for idealised runs -->
+  <file id="lfric_idl_diags" name="lfric_idl_diags" output_freq="3h" convention="UGRID" enabled=".TRUE.">
+    <field_group operation="instant" freq_op="3h" prec="4">
+      <!-- Scalar Profile Variables -->
+      <field field_ref="theta" />
+      <!-- field field_ref="processed__temperature" /-->
+      <!-- field field_ref="processed__virtual_theta" /-->
+      <!-- field field_ref="processed__qv" /-->
+      <!-- field field_ref="processed__qtotal" /-->
+      <field field_ref="m_v" />
+      <field field_ref="m_cl" />
+      <field field_ref="m_r" />
+      <field field_ref="m_cf" />
+      <field field_ref="exner_in_wth" />
+      <!-- field field_ref="exner_wth_n" /-->
+      <field field_ref="rho_in_wth" />
+      <field field_ref="exner" />
+      <!-- field field_ref="processed__m_tot" /-->
+      <!-- field field_ref="rho" /-->
+      <!-- field field_ref="wetrho_in_w3" /-->
+      <field field_ref="processed__pressure_in_w3" />
+      <field field_ref="processed__pressure_in_wth" />
+      <!-- field field_ref="processed__omega" /-->
+      <field field_ref="u_in_w3" />
+      <field field_ref="v_in_w3" />
+      <!-- field field_ref="u_in_w2h" /-->
+      <!-- field field_ref="v_in_w2h" /-->
+      <field field_ref="w_in_wth" />
+      <field field_ref="height_w3" />
+      <field field_ref="height_wth" />
+      <!-- Microphysics Fields -->
+      <!-- field field_ref="casim__nl_mphys" /-->
+      <!-- field field_ref="casim__nr_mphys" /-->
+      <!-- field field_ref="casim__ni_mphys" /-->
+      <!-- field field_ref="casim__ns_mphys" /-->
+      <!-- field field_ref="casim__ng_mphys" /-->      
+      <!-- Cloud Scheme Fields -->
+      <field field_ref="cloud__liquid_fraction" />
+      <field field_ref="cloud__frozen_fraction" />
+      <!-- field field_ref="cloud__area_fraction" /-->
+      <field field_ref="cloud__combined_cloud_amount" />
+      <field field_ref="cloud__cloud_amount_maxrnd" />
+      <field field_ref="cloud__cloud_base_altitude" />
+      <!-- Convection Fields -->
+      <field field_ref="convection__cca" />
+      <field field_ref="convection__ccw" />
+      <field field_ref="convection__cca_2d" />
+      <!-- field field_ref="convection__conv_prec" /-->
+      <field field_ref="convection__pres_cv_base" />
+      <field field_ref="convection__pres_cv_top" />
+      <field field_ref="convection__cape_diluted" />
+      <!-- field field_ref="convection__cape_timescale" /-->
+      <!-- Turbulence Fields /-->
+      <!-- field field_ref="rhokh_bl" /-->
+      <field field_ref="turbulence__zh" />
+      <!-- field field_ref="turbulence__zhsc" /-->
+      <!-- field field_ref="turbulence__oblen" /-->
+      <!-- field field_ref="turbulence__tke" /-->
+      <field field_ref="turbulence__mix_len_bm" />
+      <!-- field field_ref="turbulence__gradrinr" /-->
+      <!-- Land Surface Fields -->
+      <!-- field field_ref="surface__tile_temperature" /-->
+      <!-- field field_ref="surface__grid_surface_temperature" /-->
+      <!-- field field_ref="surface__z0m" /-->
+      <!-- Integer Diagnostics -->
+      <!-- field field_ref="turbulence__cumulus" /-->
+      <!-- field field_ref="turbulence__bl_type_ind" /-->
+      <!-- field field_ref="processed__trop_level" /-->
+      <!-- Integral quantities -->
+      <!-- field field_ref="processed__tot_col_dry_air_mass" />
+      <field field_ref="processed__tot_col_m_v" />
+      <field field_ref="processed__tot_col_m_cl" /-->
+      <field field_ref="turbulence__bl_type_ind" />
+      <!-- Forcing Tendencies -->
+      <!-- field field_ref="forcing__dtheta_force" />
+      <field field_ref="forcing__dmv_force" />
+      <field field_ref="forcing__dt_force" />
+      <field field_ref="forcing__du_force" />
+      <field field_ref="forcing__dv_force" />
+      <field field_ref="forcing__dw_force" /-->
+      <!-- Advection Tendencies -->
+      <!-- field field_ref="advection__dtheta_adv" /-->
+      <!-- field field_ref="advection__dt_adv" /-->
+      <!-- field field_ref="advection__dmv_adv" /-->
+      <!-- field field_ref="advection__dmcl_adv" /-->
+      <!-- field field_ref="advection__dms_adv" /-->
+      <!-- field field_ref="advection__dmci_adv" /-->
+      <!-- field field_ref="turbulence__dtheta_blcnv" /-->
+      <field field_ref="turbulence__dt_bl" />
+      <field field_ref="turbulence__dmv_bl" />
+      <!-- field field_ref="turbulence__dmcl_bl" /-->
+      <!-- field field_ref="turbulence__dms_bl" /-->
+      <!-- field field_ref="cloud__dtheta_pc2_rad" /-->
+      <!-- field field_ref="cloud__dtheta_pc2_pressure_change" /-->
+      <!-- field field_ref="cloud__dt_pc2_pressure_change" /-->
+      <!-- field field_ref="cloud__dt_pc2_conv_coupling" /-->
+      <field field_ref="cloud__dt_pc2_initiation" />
+      <!-- field field_ref="cloud__dtheta_pc2_checks" /-->
+      <!-- field field_ref="cloud__dtheta_pc2_initiation" /-->
+      <!-- field field_ref="cloud__dtheta_pc2_pressure_change_b4_conv" /-->
+      <!-- field field_ref="cloud__dtheta_pc2_initiation_b4_conv" /-->
+      <!-- field field_ref="cloud__dmv_pc2_rad" /-->
+      <!-- field field_ref="cloud__dmv_pc2_pressure_change" /-->
+      <!-- field field_ref="cloud__dmv_pc2_conv_coupling" /-->
+      <field field_ref="cloud__dmv_pc2_initiation" />
+      <!-- field field_ref="cloud__dmv_pc2_checks" /-->
+      <!-- field field_ref="cloud__dmv_pc2_pressure_change_b4_conv" /-->
+      <!-- field field_ref="cloud__dmv_pc2_initiation_b4_conv" /-->
+      <!-- field field_ref="microphysics__dtheta_mphys" /-->
+      <field field_ref="microphysics__dt_mphys" />
+      <field field_ref="microphysics__dmv_mphys" />
+      <!-- field field_ref="convection__dth_conv_noshal" /-->
+      <!-- field field_ref="convection__dmv_conv_noshal" /-->
+      <field field_ref="convection__dt_conv" />
+      <field field_ref="convection__dmv_conv" />
+      <field field_ref="convection__du_conv" />
+      <field field_ref="convection__dv_conv" />
+      <!-- Increments for Gregory-Rowntree scheme /-->
+      <!-- field field_ref="convection__dd_dt" /-->
+      <!-- field field_ref="convection__dd_dq" /-->
+      <!-- field field_ref="convection__deep_dt" /-->
+      <!-- field field_ref="convection__deep_dq" /-->
+      <!-- field field_ref="convection__shallow_dt" /-->
+      <!-- field field_ref="convection__shallow_dq" /-->
+      <!-- field field_ref="convection__mid_dt" /-->
+      <!-- field field_ref="convection__mid_dq" /-->
+      <!-- field field_ref="processed__dtheta_slow" /-->
+      <field field_ref="processed__dtheta_tot" />
+      <field field_ref="processed__dt_tot" />
+      <field field_ref="processed__dmv_tot" />
+      <!-- field field_ref="processed__dmv_methox" /-->
+      <!-- field field_ref="radiation__dtheta_rad" /-->
+      <!-- Stochastic Physics -->
+      <!-- field field_ref="stochastic__dtheta_spt" /-->
+      <!-- field field_ref="stochastic__dmv_spt" /-->
+      <!-- field field_ref="stochastic__dtheta_base_blpert" /-->
+      <!-- field field_ref="stochastic__dmv_base_blpert" /-->
+      <!-- Solver Diagnostics (what are these?) -->
+      <!-- field field_ref="solver__dtheta_solv" /-->
+      <!-- field field_ref="solver__dt_solv" /-->
+      <!-- field field_ref="spectral_gwd__dtheta_spectral_gwd" /-->
+      <!-- field field_ref="orographic_drag__dtheta_orographic_drag" /-->
+      <!-- Convective Fluxes/rates -->
+      <field field_ref="convection__massflux_up" />
+      <field field_ref="convection__massflux_down" />
+      <field field_ref="convection__gen_massflux_up" />
+      <field field_ref="convection__gen_massflux_down" />
+      <field field_ref="convection__entrain_up" />
+      <field field_ref="convection__entrain_down" />
+      <field field_ref="convection__detrain_up" />
+      <field field_ref="convection__detrain_down" />
+      <field field_ref="convection__frac_entrain_up" />
+      <field field_ref="convection__frac_entrain_down" />
+      <field field_ref="convection__frac_detrain_up" />
+      <field field_ref="convection__frac_detrain_down" />
+      <field field_ref="convection__conv_frac" />
+      <field field_ref="convection__parcel_radius" />
+      <!-- field field_ref="convection__deep_massflux" /-->
+      <!-- field field_ref="convection__shallow_massflux" /-->
+      <!-- field field_ref="convection__mid_massflux" /-->
+      <!-- Precipitation Fields /-->
+      <!-- field field_ref="conv_rain" /-->
+      <!-- field field_ref="conv_snow" /-->
+      <!-- field field_ref="processed__total_prec" /-->
+      <field field_ref="microphysics__ls_prec" />
+      <!-- Derived Diagnostics -->
+      <!-- field id="convection__cape_diluted_tavg" name="cape_diluted_tavg" field_ref="convection__cape_diluted" /-->
+      <!-- Radiation Fluxes -->
+      <!-- field field_ref="radiation__sw_heating_rate" />
+      <field field_ref="radiation__lw_heating_rate" />
+      <field field_ref="radiation__sw_direct_toa" />
+      <field field_ref="radiation__sw_up_toa" />
+      <field field_ref="radiation__lw_up_toa" />
+      <field field_ref="radiation__sw_down_surf" />
+      <field field_ref="radiation__sw_up_surf" />
+      <field field_ref="radiation__lw_down_surf" />
+      <field field_ref="radiation__lw_up_surf" /-->
+      <!-- Thermodynamic Fluxes /-->
+      <field field_ref="turbulence__heat_flux_bl" />
+      <field field_ref="turbulence__moist_flux_bl" />
+      <field field_ref="surface__grid_latent_heat" />
+      <field field_ref="surface__tile_heat_flux" />
+    </field_group>
+  </file>
+
+</file_definition>

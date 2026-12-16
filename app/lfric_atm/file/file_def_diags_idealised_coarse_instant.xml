@@ -1,0 +1,41 @@
+<file_definition>
+
+  <!-- Diagnostic output file for idealised runs -->
+  <file id="lfric_idl_diags_coarse" name="lfric_idl_diags_coarse" output_freq="3h" convention="UGRID" enabled=".TRUE.">
+    <field_group operation="instant" freq_op="3h" prec="4">
+      <!-- Scalar Profile Variables -->
+      <field field_ref="convection__cca_coarse" />
+      <field field_ref="convection__ccw_coarse" />
+      <field field_ref="convection__cca_2d_coarse" />
+      <field field_ref="convection__pres_cv_base_coarse" />
+      <field field_ref="convection__pres_cv_top_coarse" />
+      <field field_ref="convection__pres_lowest_cv_base_coarse" />
+      <field field_ref="convection__pres_lowest_cv_top_coarse" />	
+      <field field_ref="convection__cape_diluted_coarse" />
+      <!-- Coarse convection field group -->
+      <field field_ref="convection__dt_conv_coarse" />
+      <field field_ref="convection__dmv_conv_coarse" />
+      <field field_ref="convection__du_conv_coarse" />
+      <field field_ref="convection__dv_conv_coarse" />
+      <!-- Convective Fluxes/rates -->
+      <field field_ref="convection__massflux_up_coarse" />
+      <field field_ref="convection__massflux_down_coarse" />
+      <field field_ref="convection__gen_massflux_up_coarse" />
+      <field field_ref="convection__gen_massflux_down_coarse" />
+      <field field_ref="convection__entrain_up_coarse" />
+      <field field_ref="convection__entrain_down_coarse" />
+      <field field_ref="convection__detrain_up_coarse" />
+      <field field_ref="convection__detrain_down_coarse" />
+      <field field_ref="convection__frac_entrain_up_coarse" />
+      <field field_ref="convection__frac_entrain_down_coarse" />
+      <field field_ref="convection__frac_detrain_up_coarse" />
+      <field field_ref="convection__frac_detrain_down_coarse" />
+      <field field_ref="convection__conv_frac_coarse" />
+      <!-- field field_ref="convection__precfrac_coarse" /-->
+      <field field_ref="convection__parcel_radius_coarse" />
+      <!-- Derived Diagnostics -->
+      <!--field id="convection__cape_diluted_coarse_tavg" name="cape_diluted_coarse_tavg" field_ref="convection__cape_diluted_coarse" /-->
+    </field_group>
+  </file>
+
+</file_definition>
