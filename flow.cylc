@@ -159,7 +159,7 @@
             COMPILER = {{COMPILER}}
             PROFILE = 'fast-debug'
             TARGET = build
-            PSYCLONE_TRANSFORMATION = meto-ex1a
+            PSYCLONE_TRANSFORMATION = cpu
             UM_FCM_TARGET_PLATFORM = meto-ex1a
             LFRIC_TARGET_PLATFORM = meto-ex1a
             MAKE_THREADS = 6
